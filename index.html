@@ -15,7 +15,7 @@
 <style>@media (display-mode: standalone){header.top{padding-top:calc(env(safe-area-inset-top) + 6px)}}</style>
 <title>Carnet de renfo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE: bienveillant et précis, un compagnon de salle qu'on consulte entre deux séries.
    IDEA: un petit appareil de poche aux formes douces : interrupteur de mode, touches en relief, voyants, cadran de repos.
@@ -36,6 +36,39 @@ svg .pr{fill:var(--prop)}svg .cb{stroke:var(--mute)}svg .bk{stroke:var(--ink2)}s
 </style>
 </head>
 <body>
+<style>
+#splash{position:fixed;inset:0;z-index:100;background:#14131C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s ease,visibility .4s;animation:sp-fail 0s 9s forwards}
+#splash.out{opacity:0;visibility:hidden}
+#splash svg{width:min(56vw,230px);height:auto;overflow:visible}
+#splash .sp-all{animation:sp-lift 1.2s ease-in-out .85s infinite}
+#splash .sp-p{transform-box:fill-box;transform-origin:center;animation:sp-in .5s cubic-bezier(.3,1.5,.5,1) both}
+#splash .sp-bar{transform-box:fill-box;transform-origin:center;animation:sp-bar .35s ease-out both}
+#splash .d1{animation-delay:.18s}#splash .d2{animation-delay:.3s}#splash .d3{animation-delay:.42s}#splash .d4{animation-delay:.1s}
+#splash .sp-sh{transform-box:fill-box;transform-origin:center;animation:sp-sh 1.2s ease-in-out .85s infinite}
+#splash .sp-t{font:600 34px/1 Fredoka,"Avenir Next",system-ui,sans-serif;color:#F4F2FB;letter-spacing:.5px;animation:sp-up .5s ease-out .55s both}
+#splash .sp-s{font:700 13px/1 Nunito,system-ui,sans-serif;color:#A8A4C4;margin-top:-8px;animation:sp-up .5s ease-out .7s both}
+@keyframes sp-in{from{transform:scaleY(.15);opacity:0}to{transform:none;opacity:1}}
+@keyframes sp-bar{from{transform:scaleX(0)}to{transform:none}}
+@keyframes sp-lift{0%,100%{transform:translateY(0)}45%{transform:translateY(-14px)}}
+@keyframes sp-sh{0%,100%{transform:scaleX(1);opacity:.5}45%{transform:scaleX(.72);opacity:.25}}
+@keyframes sp-up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sp-fail{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+</style>
+<div id="splash" aria-hidden="true">
+<svg viewBox="-120 -70 240 150">
+<ellipse class="sp-sh" cx="0" cy="68" rx="92" ry="6" fill="#0B0A10"/>
+<g class="sp-all">
+<rect class="sp-bar" x="-104" y="-6" width="208" height="12" rx="6" fill="#CFCDE0"/>
+<rect class="sp-p d4" x="-46" y="-17" width="10" height="34" rx="4" fill="#A8A4C4"/><rect class="sp-p d4" x="36" y="-17" width="10" height="34" rx="4" fill="#A8A4C4"/>
+<rect class="sp-p d1" x="-66" y="-60" width="17" height="120" rx="8" fill="#B85A55"/><rect class="sp-p d1" x="49" y="-60" width="17" height="120" rx="8" fill="#B85A55"/>
+<rect class="sp-p d2" x="-80" y="-48" width="13" height="96" rx="6.5" fill="#5B78B5"/><rect class="sp-p d2" x="67" y="-48" width="13" height="96" rx="6.5" fill="#5B78B5"/>
+<rect class="sp-p d3" x="-91" y="-36" width="10" height="72" rx="5" fill="#C9A955"/><rect class="sp-p d3" x="81" y="-36" width="10" height="72" rx="5" fill="#C9A955"/>
+</g>
+</svg>
+<div class="sp-t">Renfo</div><div class="sp-s">Carnet de renfo</div>
+</div>
+<script>requestAnimationFrame(()=>{window.__sp0=performance.now()});</script>
 
 <style>
 .top{padding-top:calc(12px + env(safe-area-inset-top))}
@@ -292,6 +325,8 @@ nav.tabs button.on .k{background:var(--ink);color:var(--dark);border-bottom-colo
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+/* L'appli démarre juste après le premier affichage, pour que l'écran d'ouverture apparaisse tout de suite. */
+function __app(){
 {
 /* Moteur de silhouettes anatomiques : squelette 3D simplifié, surfaces par sections, projection et modelé. */
 const RIG=(()=>{
@@ -326,7 +361,7 @@ function limb(sp,root,s,l1,l2,U,F,hip,isLeg){
   let J,E;
   if(sp.ik||sp.ikb||sp.ikt){
     let T;
-    if(sp.ikb){const b=add(hip,mul(F,12));T=[root[0]+s*sp.ikb[0],b[1],b[2]]}
+    if(sp.ikb){const b=add(add(add(hip,mul(F,13+(sp.ikb[2]??4))),mul(U,sp.ikb[1]??7)),[0,0,0]);T=[root[0]+s*sp.ikb[0],b[1],b[2]]}
     else if(sp.ikt){const b=add(add(hip,mul(U,sp.ikt[1])),mul(F,sp.ikt[2]));T=[root[0]+s*sp.ikt[0],b[1],b[2]]}
     else T=[root[0]+s*sp.ik[0],sp.ik[1],sp.ik[2]];
     let k=sp.k||(isLeg?[0,0,1]:[0.2,-1,-0.3]);let Pv=[k[0]*s,k[1],k[2]];
@@ -347,7 +382,10 @@ function solve(P){
     B["a"+k]=limb(P["A"+k],S,s,LEN.ua,LEN.fa,U,F,hip,false);
     const lg=limb(P["L"+k],H,s,LEN.th,LEN.sh,U,F,hip,true);
     const sp=P["L"+k];let fa=sp.ft;
-    if(fa===undefined){const v=sub(lg.E,lg.J);fa=Math.atan2(v[2],-v[1])/rad+90}
+    if(fa===undefined){const v=sub(lg.E,lg.J),sa=Math.atan2(v[2],-v[1])/rad;fa=sa+90;
+      /* Pied au sol : à plat, dans les limites de la cheville (flexion dorsale ≤ 35°, flexion plantaire ≤ 50°) */
+      if(lg.E[1]<11){fa=Math.max(sa+55,Math.min(sa+140,90))}}
+    lg.fu=sp.fu;
     lg.fd=dirW(fa,0,s);lg.T=add(lg.E,mul(lg.fd,LEN.ft));lg.He=add(lg.E,mul(lg.fd,-5));
     B["l"+k]=lg;
   }
@@ -511,6 +549,28 @@ function render(spec,u,opt){
     if(sl.L&&(key==="ua"||key==="fa"||key==="th"||key==="sh"||key==="nk")){const g=grad(sl.mid,far);return `<path d="${smooth(sl.loop)}" fill="${g}" stroke="${g}" stroke-width=".9"/><path d="${smoothOpen(sl.L)}" fill="none" stroke="#6f6f75" stroke-width=".62"/><path d="${smoothOpen(sl.R)}" fill="none" stroke="#6f6f75" stroke-width=".62"/>`+musc(fr,key,far)}
     return `<path d="${smooth(sl.loop)}" fill="${grad(sl.mid,far)}" stroke="#6f6f75" stroke-width=".62"/>`+musc(fr,key,far)};
   const frame=(A,B2,n0,side)=>{const ax=nrm(sub(B2,A));let n=nrm(perp(n0,ax));if(len(n)<0.5)n=nrm(perp([0,1,0],ax));let n1=nrm(cross(ax,n));if(dot(n1,[side,0,0])<0)n1=mul(n1,-1);return {A,ax,L:len(sub(B2,A)),n0:n,n1}};
+  /* Pied anatomique : talon, malléoles, voûte, avant-pied et orteils (repère : x du talon vers les orteils, y vers le dessus, z vers l'extérieur ; y = 0 au niveau de la cheville). */
+  const FOOT=(()=>{const P=[];const st=(x,yl,yh,zm,zl)=>{for(const [y,z] of [[yl,zm],[yl,zl],[yh,zm*0.7],[yh,zl*0.7],[(yl+yh)/2,zm*1.03],[(yl+yh)/2,zl*1.03],[yh+0.2,0],[yl,0],[yl+0.6,zm*1.02],[yl+0.6,zl*1.02]])P.push([x,y,z])};
+    st(-0.6,-4.4,-1.2,-1.9,1.9);st(0.4,-5.7,0.2,-2.7,2.7);st(2.2,-6.0,2.2,-3.0,3.0);st(4.8,-6.0,3.0,-3.2,3.2);st(8,-6.0,1.6,-3.5,3.4);st(11.5,-6.0,0.0,-3.9,3.5);st(15,-6.0,-1.4,-4.4,3.8);st(17.8,-6.0,-2.4,-4.8,3.9);
+    const toes=[[-3.25,23.8,1.25],[-0.95,22.7,0.95],[0.95,21.9,0.9],[2.55,21.0,0.85],[3.85,19.9,0.8]];
+    for(const [z,xt,r] of toes){const yc=-4.9+(r-0.8)*0.6;for(let a=0;a<360;a+=45){const c=Math.cos(a*rad),sn=Math.sin(a*rad);P.push([xt-r+c*r,yc+sn*r*1.05,z]);P.push([xt-r-0.8+c*r*0.9,yc+sn*r,z+(z<0?-0.2:0.2)])}P.push([xt-r-1.6,-3.0,z])}
+    return {P,toes}})();
+  const foot=(fr,far,side)=>{const sc=fr.L/24;const W=(x,y,z)=>add(add(add(fr.A,mul(fr.ax,x*sc)),mul(fr.n0,y)),mul(fr.n1,z));
+    const sil=hull(FOOT.P.map(p=>q(W(...p))));const sb=sil.reduce((m,p)=>[Math.min(m[0],p[0]),Math.max(m[1],p[0]),Math.min(m[2],p[1]),Math.max(m[3],p[1])],[1e9,-1e9,1e9,-1e9]);
+    let o=`<path d="${smooth(sil)}" fill="${grad([[sb[0],sb[2]],[sb[1],sb[3]]],far)}" stroke="#6f6f75" stroke-width=".62"/>`;
+    const pl=P3=>smoothOpen(P3.map(p=>q(W(...p))));
+    const top=dot(fr.n0,pr.cam),lat=dot(fr.n1,pr.cam);
+    // orteils : séparations et ongle du gros orteil, visibles du dessus ou de face
+    if(top>-0.2||dot(fr.ax,pr.cam)>0.3){for(let i=0;i<4;i++){const z=(FOOT.toes[i][0]+FOOT.toes[i+1][0])/2,x=Math.min(FOOT.toes[i][1],FOOT.toes[i+1][1]);o+=`<path d="${pl([[18.4,-3.0,z],[x-1.0,-3.7,z],[x-0.1,-4.8,z]])}" fill="none" stroke="#9a9aa0" stroke-width=".35"/>`}
+      if(top>0.15)o+=`<path d="${pl([[22.0,-3.65,-3.9],[23.1,-3.9,-3.25],[22.0,-3.65,-2.6]])}" fill="none" stroke="#a8a8ae" stroke-width=".3"/>`}
+    // tendons extenseurs sur le dessus
+    if(top>0.2)o+=`<path d="${pl([[6.5,2.6,-0.6],[12,0.3,-1.6],[17.5,-2.5,-2.9]])}" fill="none" stroke="#c4c4c9" stroke-width=".3"/>`;
+    // malléole et voûte selon le côté visible
+    const ms=lat>0?1:-1;if(Math.abs(lat)>0.15){const mz=ms*3.25,mx=ms>0?4.2:5.2,my=ms>0?-1.4:-0.4;o+=`<path d="${pl([[mx-1.2,my+0.2,mz],[mx,my+1.2,mz],[mx+1.2,my+0.2,mz],[mx,my-0.9,mz]])}" fill="none" stroke="#9a9aa0" stroke-width=".4"/>`;
+      if(ms<0)o+=`<path d="${pl([[4,-5.4,-3.2],[9,-4.3,-3.7],[14,-4.6,-4.2],[17.4,-5.5,-4.6]])}" fill="none" stroke="#a2a2a8" stroke-width=".38"/>`;
+      else o+=`<path d="${pl([[3,-5.6,3.0],[17,-5.6,3.9]])}" fill="none" stroke="#b8b8bd" stroke-width=".3"/>`;
+      o+=`<path d="${pl([[0.4,0.4,ms*2.6],[1.6,-2.2,ms*2.9],[0.9,-4.8,ms*2.6]])}" fill="none" stroke="#b0b0b6" stroke-width=".3"/>`}
+    return o};
   // tronc, cou, tête
   const tf={A:B.hip,ax:B.U,L:53,n0:B.F,n1:[1,0,0]};
   let tor=part(tf,"to",false,Math.abs(Math.cos((spec.v||0)*rad))<0.5?0.02:undefined);
@@ -539,8 +599,8 @@ function render(spec,u,opt){
    const SP=(la,lo)=>{const a=la*rad,w=lo*rad;return [Math.cos(a)*Math.cos(w),Math.sin(a),Math.cos(a)*Math.sin(w)]};
    const at=v=>H(v[0]*8.0,2.9+v[1]*9.9,-0.9+v[2]*10.1);
    const paths=["","","",""];
-   for(let la=-56;la<90;la+=6)for(let lo=0;lo<360;lo+=9){const c=SP(la+3,lo+4.5);const L=lvl(c);if(!L)continue;if(vis(Hn(c[0],c[1],c[2]))<-0.02)continue;
-     const P4=[SP(la,lo),SP(la,lo+9),SP(Math.min(la+6,90),lo+9),SP(Math.min(la+6,90),lo)].map(v=>q(at(v)));paths[L]+="M"+P4.map(p=>f1(p[0])+" "+f1(p[1])).join("L")+"Z"}
+   for(let la=-56;la<90;la+=4)for(let lo=0;lo<360;lo+=6){const c=SP(la+2,lo+3);const L=lvl(c);if(!L)continue;if(vis(Hn(c[0],c[1],c[2]))<-0.02)continue;
+     const P4=[SP(la,lo),SP(la,lo+6),SP(Math.min(la+4,90),lo+6),SP(Math.min(la+4,90),lo)].map(v=>q(at(v)));paths[L]+="M"+P4.map(p=>f1(p[0])+" "+f1(p[1])).join("L")+"Z"}
    const HC=["","#a2a2aa","#6c6c75","#3f3f47"];
    for(let L=1;L<=3;L++)if(paths[L])tor+=`<path d="${paths[L]}" fill="${HC[L]}" stroke="${HC[L]}" stroke-width=".35" stroke-linejoin="round"/>`;
    let st="";for(let la=30;la<=80;la+=10)for(let lo=0;lo<360;lo+=20){const A1=la*rad,O=(lo+la*1.7)*rad;const v=[Math.cos(A1)*Math.cos(O),Math.sin(A1),Math.cos(A1)*Math.sin(O)];if(v[2]>0.2&&v[1]<0.6)continue;const n=Hn(v[0],v[1],v[2]);if(vis(n)<0.15)continue;const p0=H(v[0]*8,2.9+v[1]*9.9,-0.9+v[2]*10.1),p1=add(p0,add(mul(HF,-1.3),mul(HU,-0.5)));const a2=q(p0),b2=q(p1);st+=`M${f1(a2[0])} ${f1(a2[1])}L${f1(b2[0])} ${f1(b2[1])}`}
@@ -582,7 +642,9 @@ function render(spec,u,opt){
     const n0=add(mul(nrm(bend),w),mul(nrm(fb),1-w));
     const fUA=frame(a.R,a.J,n0,s),fFA=frame(a.J,a.E,fUA.n0,s);
     const ad=(pr.d(a.R)+pr.d(a.J)+pr.d(a.E))/3;
-    items.push({d:ad,s:part(fFA,"fa",far)+part(fUA,"ua",far),k:"arm"});
+    /* Haut du bras et avant-bras dessinés du plus loin au plus proche (le coude ne « traverse » plus). */
+    const dUA=pr.d(mul(add(a.R,a.J),0.5)),dFA=pr.d(mul(add(a.J,a.E),0.5));
+    items.push({d:ad,s:dFA>dUA+0.3?part(fUA,"ua",far)+part(fFA,"fa",far):part(fFA,"fa",far)+part(fUA,"ua",far),k:"arm"});
     /* Orientation de la main : angle de pronation (0 supination, 90 neutre, 180 pronation) autour de l'avant-bras,
        mesuré depuis la supination définie par l'axe de flexion du coude (axe latéral), ou vecteur « paume vers » (x = côté latéral). */
     const gs=P["g"+k]??P.g??"n";
@@ -611,10 +673,11 @@ function render(spec,u,opt){
     let tfb=perp(B.F,thAx);if(len(tfb)<0.3)tfb=perp(B.U,thAx);
     const tn0=add(mul(nrm(kb),-kw),mul(nrm(tfb),1-kw));
     const fTH=frame(l.R,l.J,tn0,s),fSH=frame(l.J,l.E,l.fd,s);
-    const fFT=frame(l.He,l.T,sub(l.J,l.E),s);
+    const fFT=frame(l.He,l.T,l.fu||sub(l.J,l.E),s);
     const ld=(pr.d(l.R)+pr.d(l.J)+pr.d(l.E))/3;
     const farL=pr.d(l.R)<td-3;
-    items.push({d:backish?ld+4:ld-4,s:part(fFT,"ft",farL)+part(fSH,"sh",farL)+part(fTH,"th",farL)});
+    const lp=[{d:pr.d(mul(add(l.R,l.J),0.5)),s:part(fTH,"th",farL)},{d:pr.d(mul(add(l.J,l.E),0.5))+0.2,s:part(fSH,"sh",farL)},{d:(pr.d(l.T)>pr.d(l.E)+7?pr.d(mul(add(l.He,l.T),0.5))+0.4:Math.min(pr.d(mul(add(l.J,l.E),0.5)),pr.d(mul(add(l.He,l.T),0.5)))-0.5),s:foot(fFT,farL,s)}].sort((x,y)=>x.d-y.d);
+    items.push({d:backish?ld+4:ld-4,s:lp.map(x=>x.s).join("")});
   }
   // matériel
   const hands={R:HANDS.R.grip,L:HANDS.L.grip};
@@ -630,7 +693,7 @@ function render(spec,u,opt){
     if(pp.pl){const P=pp.pl.map(q);back.push(`<path class="pr" d="M${P.map(p=>f1(p[0])+" "+f1(p[1])).join("L")}Z"/>`);pts.push(...P)}
     if(pp.c){
       const tg=pp.to==="hands"?["R","L"]:pp.to==="handR"?["R"]:["L"];
-      for(const k of tg){const an=pp.c==="feet"?feet[k]:pp.c;back.push(line(an,hands[k],1.4,"cb"));if(pp.c!=="feet")back.push(disc(an,4.5,"pk"))}
+      for(const k of tg){const an=pp.c==="feet"?feet[k]:pp.c;if(pp.front)items.push({d:pr.d(mul(add(an,hands[k]),0.5))+pp.front,s:line(an,hands[k],1.4,"cb"),k:"prop"});else back.push(line(an,hands[k],1.4,"cb"));if(pp.c!=="feet")back.push(disc(an,4.5,"pk"))}
       if(pp.c!=="feet")pts.push(q(pp.c));
     }
     if(pp.bar){const a=[-40,pp.bar[0],pp.bar[1]],b=[40,pp.bar[0],pp.bar[1]];back.push(line(a,b,3.5,"bk"));back.push(disc([0,pp.bar[0],pp.bar[1]],3.6,"pk"));back.push(line([0,pp.bar[0],pp.bar[1]],[0,pp.bar[0]+16,pp.bar[1]],2,"cb"));pts.push(q(a),q(b))}
@@ -659,7 +722,7 @@ function render(spec,u,opt){
   /* La tête reste devant le cou et le tronc ; les bras situés entre la tête et le tronc passent devant la tête. */
   {const h=items.find(i=>i.k==="head");if(h&&h.d<=td){for(const i of items)if((i.k==="arm"||i.k==="prop")&&i.d>h.d&&i.d<=td+0.05)i.d=td+0.06+(i.d-h.d)*1e-3;h.d=td+0.05}}
   items.sort((a,b)=>a.d-b.d);
-  return {svg:`<defs>${defs.join("")}</defs>`+back.join("")+items.map(i=>i.s).join(""),pts:pts.concat(collect(B,q)),hp:{R:q(HANDS.R.grip),L:q(HANDS.L.grip)}};
+  return {svg:`<defs>${defs.join("")}</defs>`+back.join("")+items.map(i=>i.s).join(""),pts:pts.concat(collect(B,q)),hp:{R:q(HANDS.R.grip),L:q(HANDS.L.grip),FR:q(B.lR.E),FL:q(B.lL.E)}};
 }
 function collect(B,q){const o=[];for(const k of ["R","L"]){const a=B["a"+k],l=B["l"+k];o.push(q(a.R),q(a.J),q(a.E),q(l.J),q(l.E),q(l.T),q(l.He))}o.push(q(add(B.head,mul(B.U,11))),q(B.head),q(B.hip));return o}
 function bounds(spec,hl){
@@ -698,7 +761,7 @@ curl_incl:{v:34,props:[...seat(52,-12,28),slab(50,-10,124,-72,8),{db:"hands"}],b
 ext_tri_oh:{v:30,props:[{b:[-4,4,0,178,-82,-74]},{c:[0,172,-78],to:"hands"}],base:{p:[93,0],t:32,LR:{ik:[0,6,26]},LL:{ik:[0,6,-24]},g:"n"},k:[{A:{ikt:[-6,63,-16],kt:[0.25,1,0.4]}},{A:{ikt:[-7,100,24],kt:[0.15,1,0.1]}}],ph:["Tends les bras vers l’avant","Laisse les mains repartir derrière la tête"]},
 presse:{v:20,props:[{b:[-16,16,40,50,-16,18]},slab(48,-6,104,-46,8),{plat:-135},{hd:1}],base:{p:[58,0],t:-55,A:{r:1,u:[12,14],l:[40,10]}},k:[{L:{ik:[0,116,56],k:[0,1,0.3],ft:-135}},{L:{ik:[0,90,28],k:[0,1,0.2],ft:-135}}],ph:["Descends, genoux vers la poitrine","Pousse sans verrouiller les genoux"]},
 bulgare:{v:22,props:[...bench(-84,-50,50),{db:"hands"}],base:{A:hang,LR:{ik:[0,6,30]},LL:{ik:[0,52,-62],k:[0,-1,0.2],ft:-90}},k:[{p:[88,-2],t:15},{p:[52,-8],t:30}],ph:["Descente contrôlée, genou arrière vers le sol","Remonte en poussant dans le talon avant"]},
-hip_thrust:{v:24,el:18,props:[...bench(-74,-28,50),{hipbar:1}],base:{g:[0,-1,0],L:{ik:[0,6,50],k:[0,1,0.1]},A:{ikb:[8],k:[1,0,-0.3]}},k:[{p:[20,6],t:-48},{p:[52,18],t:-90}],ph:["Monte en poussant dans les talons, pause en haut","Redescends en contrôlant"]},
+hip_thrust:{v:24,el:18,props:[...bench(-74,-28,50),{hipbar:1}],base:{g:[0,-1,0],L:{ik:[0,6,50],k:[0,1,0.1]},A:{ikb:[9,7,4],k:[1,0,-0.6]}},k:[{p:[20,6],t:-48},{p:[52,18],t:-90}],ph:["Monte en poussant dans les talons, pause en haut","Redescends en contrôlant"]},
 sdt_roum:{v:30,props:[{db:"hands"}],base:{g:"p",L:{ik:[0,6,4],k:[0,0,1]}},k:[{p:[95,0],t:4,A:{u:[12,1],l:[12,1]}},{p:[90,-18],t:72,A:{u:[-20,2],l:[-22,2]}}],ph:["Hanches vers l’arrière, dos neutre","Remonte en serrant les fessiers"]},
 leg_curl:{v:16,props:[...seat(52,-30,22),slab(52,-30,118,-44,7),{b:[-13,13,64,72,10,40]},{roll:1},{hd:1}],base:{p:[58,0],t:12,A:{u:[22,14],l:[60,10]}},k:[{L:{u:[90,4],l:[76,4]}},{L:{u:[90,4],l:[-18,4]}}],ph:["Ramène les talons sous le siège","Retour lent jambes tendues"]},
 mollets_d:calves(),
@@ -708,22 +771,22 @@ dev_mil:{v:68,props:[...seat(52,-18,18),{b:[-16,16,52,124,-24,-18]},{db:"hands",
 row_1b:{v:34,props:[...bench(-26,72,46),{db:"handR"}],base:{p:[92,-2],t:80,LL:{u:[0,4],l:[-90,4]},LR:{ik:[0,6,8]},AL:{ik:[0,50,50],k:[0,0,-1]}},k:[{AR:{u:[2,4],l:[0,4]}},{AR:{u:[-72,6],l:[-6,4]}}],ph:["Tire l’haltère vers la hanche","Laisse le bras s’étirer vers le bas"]},
 pompes_poig:{v:28,props:[{b:[-26,26,0,8,36,46]},{hd:1}],base:{L:{ik:[0,12,-83],k:[0,-1,0],ft:20},A:{ik:[8,13,41],k:[0.6,0,-1]}},k:[pushTop,pushBot],ph:["Descends la poitrine entre les poignées","Pousse en gardant le corps gainé"]},
 oiseau:{v:70,props:[...seat(52,-18,18),{hd:1}],base:{p:[58,0],t:0,L:seatedLegs},k:[{g:[1,0,0],A:{u:[90,-6],l:[90,-6]}},{g:[0,0,-1],A:{u:[93,84],l:[93,87]}}],ph:["Ouvre en arc large, pouces vers le bas","Retour contrôlé devant toi"]},
-elev_lat_p:{v:72,props:[{b:[-50,-40,0,50,-6,4]},{c:[-44,10,0],to:"handR"},{hd:1}],base:{...stand,AL:{u:[6,26],l:[30,30]}},k:[{AR:{u:[3,-12],l:[3,-14]}},{AR:{u:[9,85],l:[10,86]}}],ph:["Monte jusqu’à l’horizontale, tension constante","Descente lente"]},
+elev_lat_p:{v:72,props:[{b:[-50,-40,0,50,8,18]},{c:[-44,10,13],to:"handR",front:12},{hd:1}],base:{...stand,AL:{u:[3,9],l:[5,9]}},k:[{AR:{u:[14,-14],l:[16,-16]}},{AR:{u:[22,82],l:[24,84]}}],ph:["Monte jusqu’à l’horizontale, tension constante","Descente lente"]},
 curl_mart:{v:30,props:[{db:"hands"}],base:stand,k:[{A:{u:[2,6],l:[4,6]}},{A:{u:[8,6],l:[150,6]}}],ph:["Monte, coudes fixes le long du corps","Descente contrôlée"]},
 ext_tri_corde:{v:30,props:[{b:[-4,4,0,222,40,48]},{c:[0,214,38],to:"hands"},{hd:1}],base:{...stand,t:10},k:[{g:90,A:{u:[6,4],l:[118,4]}},{g:135,A:{u:[4,4],l:[2,4]}}],ph:["Pousse jusqu’à bras tendus","Remonte jusqu’à 90° environ"]},
 dev_incl:{v:36,el:18,props:[...seat(52,-14,24),slab(50,-8,98,-92,8),{db:"hands"}],base:{g:150,p:[60,0],t:-60,L:seatedLegs},k:[{A:{ik:[4,138,-40],k:[1,-0.6,0]}},{A:{ik:[10,90,-36],k:[1,-0.6,0]}}],ph:["Descends vers le haut de la poitrine","Pousse vers le haut"]},
 tirage_h:{v:30,props:[{b:[-14,14,30,38,-32,20]},{b:[-14,14,8,50,84,90]},{c:[0,64,142],to:"hands"},{hd:1}],base:{p:[44,0],L:{ik:[0,30,80],k:[0,1,0.2],ft:180}},k:[{t:30,A:{ik:[5,76,96],k:[0.3,-1,0]}},{t:-4,A:{ik:[6,70,20],k:[0.3,-0.3,-1]}}],ph:["Tire vers le nombril, buste droit","Laisse les épaules avancer, bras tendus"]},
 leg_ext:{v:16,props:[...seat(58,-26,22),slab(58,-26,124,-44,7),{roll:1},{hd:1}],base:{p:[64,0],t:-15,A:{u:[16,14],l:[40,10]}},k:[{L:{u:[90,4],l:[6,4]}},{L:{u:[90,4],l:[88,4]}}],ph:["Tends les jambes, pause d’une seconde","Descente lente"]},
-curl_ez:{v:30,props:[{bb:5}],base:{...stand,g:28},k:[{A:{u:[2,6],l:[4,6]}},{A:{u:[8,6],l:[148,6]}}],ph:["Monte sans élan du buste","Descente en 2 à 3 s"]},
+curl_ez:{v:30,props:[{bb:5}],base:{...stand,g:28},k:[{A:{u:[6,5],l:[20,3]}},{A:{u:[8,6],l:[148,6]}}],ph:["Monte sans élan du buste","Descente en 2 à 3 s"]},
 barre_front:{v:-140,el:24,props:[...bench(-78,42,52),{db:"hands"}],base:{...supine,g:"n"},k:[{A:{u:[-166,4],l:[-166,4]}},{A:{u:[-166,4],l:[-78,4]}}],ph:["Fléchis les coudes, haltères près des oreilles","Tends les bras"]},
 releve_j:{v:30,props:[{bar:[232,14]}],base:{g:[0,0,1],A:{ik:[9,231,14],k:[0.4,-1,0.4]},t:-6},k:[{p:[124,4],L:{u:[4,3],l:[3,3]}},{p:[126,-4],L:{u:[104,3],l:[38,3]}}],ph:["Enroule le bassin vers le haut","Redescends sans balancier"]},
 mollets_assis:{v:0,props:[...seat(52,-26,20),{b:[-14,14,0,8,34,60]},{kp:1}],base:{p:[58,0],t:0,A:{ik:[6,66,42],k:[0,-1,0]}},k:[{L:{ik:[0,12,42],ft:115}},{L:{ik:[0,20,42],ft:50}}],ph:["Monte sur la pointe des pieds","Descends, pause en étirement"]},
 pogo:{v:0,props:[],base:{t:4,A:{u:[12,8],l:[60,8]}},k:[{p:[93,2],L:{ik:[0,5,4],ft:60}},{p:[110,2],L:{ik:[0,20,4],ft:22}}],d:[260,40,260,40],ph:["Contacts brefs, chevilles raides","Contacts brefs, chevilles raides"]},
-box_jump:{v:0,props:[{b:[-22,22,0,48,40,92]}],base:{},k:[{p:[70,-12],t:38,L:{ik:[0,6,6],k:[0,0,1]},A:{u:[-60,6],l:[-50,6]}},{p:[146,24],t:15,L:{ik:[0,84,40],k:[0,0.2,1]},A:{u:[120,6],l:[110,6]}},{p:[120,58],t:25,L:{ik:[0,54,62],k:[0,0,1]},A:{u:[60,6],l:[72,6]}}],d:[500,450,900,900],ph:["Charge les bras, saut explosif","Réception souple sur la box","Redescends en marchant"]},
+box_jump:{v:0,props:[{b:[-22,22,0,48,40,92]}],base:{},k:[{p:[70,-12],t:38,L:{ik:[0,6,6],k:[0,0,1]},A:{u:[-60,6],l:[-50,6]}},{p:[146,24],t:15,L:{ik:[0,84,40],k:[0,0.2,1]},A:{u:[120,6],l:[110,6]}},{p:[116,50],t:30,L:{ik:[0,54,62],k:[0,0,1],ft:90},A:{u:[60,6],l:[72,6]}}],d:[500,450,900,900],ph:["Charge les bras, saut explosif","Réception souple sur la box","Redescends en marchant"]},
 step_up:{v:20,props:[{b:[-22,22,0,46,24,68]},{db:"hands"}],base:{A:hang,LR:{ik:[0,52,40]}},k:[{p:[84,8],t:15,LL:{ik:[0,6,-12]}},{p:[140,36],t:5,LL:{ik:[0,72,46],k:[0,0,1]}}],ph:["Monte en poussant sur la jambe avant","Redescends lentement"]},
-nordic:{v:0,props:[mat(-64,24),{b:[-14,14,10,18,-56,-38]}],base:{op:1,g:[0,-1,0.3],L:{ik:[0,8,-44],k:[0,-1,1],ft:-170}},k:[{p:[51,0],t:0,A:{u:[8,10],l:[10,10]}},{p:[29,39],t:60,A:{u:[58,14],l:[70,12]}}],d:[2600,300,900,600],ph:["Descends le buste le plus lentement possible","Rattrape-toi avec les mains, puis remonte"]},
+nordic:{v:0,props:[mat(-64,24),{b:[-14,14,10,18,-56,-38]}],base:{op:1,g:[0,-1,0.3],L:{ik:[0,8,-44],k:[0,-1,1],ft:-96,fu:[0,-1,0]}},k:[{p:[51,0],t:0,A:{u:[8,10],l:[10,10]}},{p:[29,39],t:60,A:{u:[58,14],l:[70,12]}}],d:[2600,300,900,600],ph:["Descends le buste le plus lentement possible","Rattrape-toi avec les mains, puis remonte"]},
 mollets_1j:(()=>{const c=calves([{db:"handR"}]);c.k=c.k.map(k=>({...k,LL:{u:[-6,3],l:[-82,3]}}));return c})(),
-pallof:{v:40,props:[{b:[-108,-98,0,130,14,24]},{c:[-103,112,19],to:"hands"},{hd:1}],base:{...stand,L:{ik:[8,6,3]}},k:[{A:{ik:[-15,112,16],k:[1,-1,0]}},{A:{ik:[-15,114,56],k:[1,-1,0]}}],ph:["Tends les bras sans laisser le buste tourner","Ramène les mains au sternum"]},
+pallof:{v:40,props:[{b:[-108,-98,0,130,14,24]},{c:[-103,112,19],to:"hands"},{hd:1}],base:{...stand,L:{ik:[8,6,3]}},k:[{A:{ik:[-14,112,20],k:[1,-1,-0.2]}},{A:{ik:[-14.5,114,58],k:[1,-1,-0.2]}}],ph:["Tends les bras sans laisser le buste tourner","Ramène les mains au sternum"]},
 pompes_sur:{v:0,props:[{b:[-22,22,0,40,-112,-80]}],base:{g:[0,-1,0],op:1,hx:[0,0,1],L:{ik:[0,47,-95],k:[0,-1,0],ft:20},A:{ik:[8,3,40],k:[0.6,0,-1]}},k:[{p:[58.6,-7.3],t:81.2},{p:[35.3,-6.5],t:96.3}],ph:["Descente en 3 s, poitrine vers le sol","Pousse en gardant le gainage"]},
 row_elast:{v:30,props:[mat(-50,100),{c:"feet",to:"hands"}],base:{p:[10,0],L:{ik:[0,8,86],k:[0,1,0.1],ft:180}},k:[{t:25,A:{ik:[4,42,90],k:[0.3,-1,0]}},{t:-5,A:{ik:[6,40,18],k:[0.3,-0.3,-1]}}],ph:["Tire, pause d’une seconde omoplates serrées","Retour lent"]},
 dc_sol:{v:-140,el:24,props:[mat(-80,60),{db:"hands"}],base:{g:150,p:[10,10],t:-90,L:{ik:[0,6,56],k:[0,1,0.2]}},k:[{A:{ik:[4,66,-36],k:[1,-0.3,0]}},{A:{ik:[11,30,-34],k:[1,-0.2,0]}}],ph:["Descends jusqu’au contact des triceps avec le sol","Pousse vers le haut"]},
@@ -1359,8 +1422,23 @@ document.addEventListener("click",ev=>{
 const h0=(location.hash||"").slice(1);
 if(["seance","histo","progres","poids","reglages"].includes(h0))go(h0);else renderAll();
 resumeTimer();
+/* Écran d'ouverture : visible au moins le temps de l'animation des disques, puis fondu */
+(function(){const el=document.getElementById("splash");if(!el)return;const wait=Math.max(0,2500-(performance.now()-(window.__sp0||0)));setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),450)},wait)})();
 }
+
+}
+requestAnimationFrame(()=>setTimeout(__app,20));
 </script>
-<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<style>#upd{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:60;display:none;align-items:center;gap:12px;background:var(--ink);color:var(--dark);border-radius:20px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-weight:800}
+#upd.on{display:flex}#upd span{flex:1}#upd button{min-height:44px;border:0;border-radius:14px;border-bottom:4px solid #625A86;background:#8F86B8;color:#14131C;font:800 15px Nunito,sans-serif;padding:0 16px}</style>
+<div id="upd" role="status"><span>Nouvelle version prête</span><button type="button" id="updgo">Afficher</button></div>
+<script>(function(){if(!("serviceWorker" in navigator)||!(location.protocol==="https:"||location.hostname==="localhost"))return;
+const had=!!navigator.serviceWorker.controller;let reg=null;
+const show=()=>{document.getElementById("upd").classList.add("on")};
+document.getElementById("updgo").onclick=()=>location.reload();
+navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)show()});
+addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>{reg=r;r.update().catch(()=>{});setInterval(()=>r.update().catch(()=>{}),30*60*1000)}).catch(()=>{}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&reg)reg.update().catch(()=>{})});
+})();</script>
 </body>
 </html>
